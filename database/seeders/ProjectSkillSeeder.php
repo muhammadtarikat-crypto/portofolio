@@ -19,7 +19,11 @@ class ProjectSkillSeeder extends Seeder
 
         foreach ($projectSkills as $projectTitle => $skillNames) {
             $project = Project::where('title', $projectTitle)->firstOrFail();
-            $skillIds = Skill::whereIn('name', $skillNames)->pluck('id');
+            $skillIds = Skill::query()
+                ->whereIn('name', $skillNames)
+                ->get()
+                ->unique('name')
+                ->pluck('id');
 
             if ($skillIds->count() !== count($skillNames)) {
                 throw new \RuntimeException("One or more skills are missing for project {$projectTitle}.");

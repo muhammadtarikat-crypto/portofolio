@@ -7,7 +7,9 @@ use App\Models\Message;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -16,17 +18,28 @@ class DatabaseSeeder extends Seeder
     // GANTI data bertanda [ ... ] dan link usernameanda dengan data asli Anda.
     public function run(): void
     {
-        Profile::create([
-            'name' => 'Muhammad Tarikat',
-            'headline' => 'Informatics Student | Programmer, Mobile App Developer & UI/UX Designer',
-            'bio' => 'Mahasiswa Teknik Informatika di Universitas Teknokrat Indonesia yang tertarik pada pemrograman, aplikasi mobile, UI/UX, dan desain grafis. Saya ingin menjadi full-stack developer yang membuat solusi digital kreatif dan bermanfaat.',
-            'photo' => 'images/Foto_tarikat.jpg',
-            'email' => 'muhammad.tarikat@gmail.com',
-            'github' => 'https://github.com/muhammadtarikat-crypto',
-            'linkedin' => null,
-            'instagram' => 'https://www.instagram.com/tarikattt_/',
-            'cv_url' => 'cv/CV-Muhammad-Tarikat.pdf',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@demo.com'],
+            [
+                'name' => 'Administrator Portofolio',
+                'password' => Hash::make('password123'),
+            ],
+        );
+
+        Profile::updateOrCreate(
+            ['name' => 'Muhammad Tarikat'],
+            [
+                'name' => 'Muhammad Tarikat',
+                'headline' => 'Informatics Student | Programmer, Mobile App Developer & UI/UX Designer',
+                'bio' => 'Mahasiswa Teknik Informatika di Universitas Teknokrat Indonesia yang tertarik pada pemrograman, aplikasi mobile, UI/UX, dan desain grafis. Saya ingin menjadi full-stack developer yang membuat solusi digital kreatif dan bermanfaat.',
+                'photo' => 'images/Foto_tarikat.jpg',
+                'email' => 'muhammad.tarikat@gmail.com',
+                'github' => 'https://github.com/muhammadtarikat-crypto',
+                'linkedin' => null,
+                'instagram' => 'https://www.instagram.com/tarikattt_/',
+                'cv_url' => 'cv/CV-Muhammad-Tarikat.pdf',
+            ],
+        );
 
         $icon = fn (string $n) => "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/$n/$n-original.svg";
         $skills = [
@@ -38,7 +51,10 @@ class DatabaseSeeder extends Seeder
             ['Figma', 'Tools', 'figma'], ['Postman', 'Tools', 'postman'],
         ];
         foreach ($skills as $i => [$name, $cat, $slug]) {
-            Skill::create(['name' => $name, 'category' => $cat, 'icon' => $icon($slug), 'sort' => $i]);
+            Skill::updateOrCreate(
+                ['name' => $name],
+                ['category' => $cat, 'icon' => $icon($slug), 'sort' => $i],
+            );
         }
 
         $projects = [
@@ -48,13 +64,22 @@ class DatabaseSeeder extends Seeder
             ['Website Portofolio', 'web', 'Website portofolio pribadi responsif dengan dark mode. Data dimuat dari REST API Laravel dan MySQL.', 'images/project-portfolio-web.svg', ['Laravel', 'Tailwind', 'MySQL']],
         ];
         foreach ($projects as $i => [$title, $cat, $desc, $img, $tags]) {
-            Project::create(['title' => $title, 'slug' => Str::slug($title), 'category' => $cat, 'description' => $desc, 'image' => $img, 'tags' => $tags, 'demo_url' => null, 'repo_url' => null, 'sort' => $i]);
+            Project::updateOrCreate(
+                ['slug' => Str::slug($title)],
+                ['title' => $title, 'category' => $cat, 'description' => $desc, 'image' => $img, 'tags' => $tags, 'demo_url' => null, 'repo_url' => null, 'sort' => $i],
+            );
         }
 
         $this->call(ProjectSkillSeeder::class);
 
-        Experience::create(['type' => 'education', 'title' => 'Mahasiswa Teknik Informatika', 'institution' => 'Universitas Teknokrat Indonesia', 'period' => '2024 – Sekarang', 'details' => ['Mempelajari pemrograman web, mobile, dan basis data.', 'Mengerjakan proyek UI/UX dan pengembangan aplikasi.'], 'sort' => 0]);
-        Experience::create(['type' => 'education', 'title' => 'Siswa SMA Jurusan IPS', 'institution' => 'SMA 1 Bandar Lampung', 'period' => '2021 – 2024', 'details' => null, 'sort' => 1]);
+        Experience::updateOrCreate(
+            ['title' => 'Mahasiswa Teknik Informatika'],
+            ['type' => 'education', 'institution' => 'Universitas Teknokrat Indonesia', 'period' => '2024 – Sekarang', 'details' => ['Mempelajari pemrograman web, mobile, dan basis data.', 'Mengerjakan proyek UI/UX dan pengembangan aplikasi.'], 'sort' => 0],
+        );
+        Experience::updateOrCreate(
+            ['title' => 'Siswa SMA Jurusan IPS'],
+            ['type' => 'education', 'institution' => 'SMA 1 Bandar Lampung', 'period' => '2021 – 2024', 'details' => null, 'sort' => 1],
+        );
 
         Message::create([
             'name' => 'Pengunjung Demo',

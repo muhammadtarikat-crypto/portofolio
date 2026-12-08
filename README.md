@@ -1,7 +1,7 @@
-# Latihan 6 - Integrasi Fetch API
+# Latihan 7 - Admin CRUD dan Laravel Sanctum
 
-Implementasi integrasi frontend dan backend pada portofolio Muhammad Tarikat
-menggunakan Vanilla JavaScript Fetch API, Laravel REST API, dan Tailwind CSS.
+Implementasi panel administrasi portofolio menggunakan autentikasi
+Laravel Sanctum, Bearer token, dan operasi CRUD proyek serta keahlian.
 
 ## Identitas Mahasiswa
 
@@ -10,109 +10,89 @@ menggunakan Vanilla JavaScript Fetch API, Laravel REST API, dan Tailwind CSS.
 | Nama | Muhammad Tarikat |
 | NPM | 24312205 |
 | Kelas | IF 24 Cx |
-| Branch | `Lat-6_FetchIntegrasi` |
+| Branch | `Lat-7_AdminCRUD` |
 
-## Tujuan Latihan
+## Akun Demo Pengujian Admin
 
-Latihan ini menghubungkan halaman portfolio dengan data backend melalui:
+| Data | Nilai |
+|---|---|
+| URL Login | `http://127.0.0.1:8000/admin/login` |
+| Email | `admin@demo.com` |
+| Kata Sandi | `password123` |
 
-- Request asynchronous menggunakan `fetch()`.
-- Rendering dinamis untuk profil, keahlian, proyek, pengalaman, dan sertifikat.
-- Loading skeleton saat data sedang dimuat.
-- Empty state dan error state saat data tidak tersedia atau API gagal.
-- Debounced live search pada daftar proyek.
-- Pengiriman form kontak melalui `POST /api/portfolio/messages`.
-- Penanganan validasi `422`, sukses `201`, dan rate limiting `429`.
-- Spinner dan toast sebagai feedback pengguna.
-- Widget statistik profil GitHub.
+## Fitur Implementasi
 
-## Endpoint yang Digunakan
+- Login admin dan penerbitan token Sanctum.
+- Logout dan pencabutan token aktif.
+- Middleware `auth:sanctum` pada rute administratif.
+- CRUD proyek melalui dashboard.
+- CRUD keahlian melalui dashboard.
+- Konfirmasi dialog sebelum penghapusan.
+- Redirect dashboard ke login saat token tidak tersedia atau kedaluwarsa.
+- Penyimpanan `admin_token` dan `admin_name` pada `localStorage`.
+- Responsif untuk desktop dan mobile.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/api/portfolio/profile` | Data profil |
-| GET | `/api/portfolio/skills` | Daftar keahlian |
-| GET | `/api/portfolio/projects` | Daftar proyek |
-| GET | `/api/portfolio/experiences` | Pendidikan dan pengalaman |
-| GET | `/api/portfolio/certificates` | Sertifikat |
-| POST | `/api/portfolio/messages` | Kirim pesan kontak |
+## Endpoint Utama
+
+| Method | Endpoint | Proteksi | Fungsi |
+|---|---|---|---|
+| POST | `/api/login` | Publik | Login admin |
+| POST | `/api/logout` | Sanctum | Cabut token aktif |
+| GET | `/api/me` | Sanctum | Ambil profil login |
+| GET | `/api/admin/projects` | Sanctum | Daftar proyek |
+| POST | `/api/admin/projects` | Sanctum | Tambah proyek |
+| GET | `/api/admin/projects/{id}` | Sanctum | Detail proyek |
+| PUT/PATCH | `/api/admin/projects/{id}` | Sanctum | Ubah proyek |
+| DELETE | `/api/admin/projects/{id}` | Sanctum | Hapus proyek |
+| GET | `/api/admin/skills` | Sanctum | Daftar keahlian |
+| POST | `/api/admin/skills` | Sanctum | Tambah keahlian |
+| PUT/PATCH | `/api/admin/skills/{id}` | Sanctum | Ubah keahlian |
+| DELETE | `/api/admin/skills/{id}` | Sanctum | Hapus keahlian |
 
 ## Implementasi Utama
 
-Frontend utama berada pada:
-
-- [resources/views/home.blade.php](./resources/views/home.blade.php)
-- [resources/js/app.js](./resources/js/app.js)
-- [resources/css/app.css](./resources/css/app.css)
-
-JavaScript memuat data saat halaman selesai dibuka, menampilkan skeleton
-sebelum respons diterima, menyaring proyek setelah pengguna berhenti mengetik
-selama 400 milidetik, dan mengirim form kontak tanpa reload halaman.
-
-## Formulir Kontak
-
-Payload yang dikirim ke API menggunakan format berikut:
-
-```json
-{
-  "sender_name": "Budi Santoso",
-  "sender_email": "budi@example.com",
-  "subject": "Tawaran Wawancara Kerja",
-  "body": "Saya ingin berdiskusi mengenai proyek dan peluang kolaborasi."
-}
-```
-
-Form menampilkan:
-
-- Pesan error tepat di bawah field saat menerima HTTP `422`.
-- Spinner pada tombol saat request sedang diproses.
-- Toast sukses setelah HTTP `201`.
-- Pesan khusus saat server mengembalikan HTTP `429`.
+- Model autentikasi: [app/Models/User.php](./app/Models/User.php)
+- Controller login dan logout: [app/Http/Controllers/Api/AuthController.php](./app/Http/Controllers/Api/AuthController.php)
+- Controller CRUD proyek: [app/Http/Controllers/Api/AdminProjectController.php](./app/Http/Controllers/Api/AdminProjectController.php)
+- Controller CRUD keahlian: [app/Http/Controllers/Api/AdminSkillController.php](./app/Http/Controllers/Api/AdminSkillController.php)
+- Halaman login: [resources/views/admin/login.blade.php](./resources/views/admin/login.blade.php)
+- Dashboard: [resources/views/admin/dashboard.blade.php](./resources/views/admin/dashboard.blade.php)
+- Logika dashboard: [public/js/admin.js](./public/js/admin.js)
 
 ## Bukti Pengujian
 
-### 1. Loading Skeleton
+### Login Admin
 
-![Loading skeleton proyek](./public/images/lat-6-loading-skeleton.png)
+![Login Admin](./public/images/lat-7-login.png)
 
-Saat request proyek sedang diproses, area kontainer menampilkan blok
-abu-abu berkedip menggunakan `animate-pulse`. Hasil ini membuktikan loading
-state tampil sebelum data proyek diterima dari API.
+### Dashboard dan Token Sesi
 
-### 2. Validasi HTTP 422
+![Dashboard Admin](./public/images/lat-7-dashboard.png)
 
-Pengujian dilakukan dengan mengosongkan seluruh field pada formulir kontak.
-Server mengembalikan HTTP `422`, lalu JavaScript menampilkan pesan validasi
-tepat di bawah setiap field.
+Kunci `admin_token` dan `admin_name` disimpan pada Local Storage setelah login
+berhasil. Token yang dicabut oleh logout tidak lagi dapat mengakses `/api/me`.
 
-![Validasi form HTTP 422](./public/images/lat-6-post-422.png)
+![Sesi lokal admin](./public/images/lat-7-local-storage.png)
 
-### 3. Respons HTTP 201
+### Konfirmasi Hapus
 
-Pengujian dilakukan dengan mengisi nama, email, subjek, dan isi pesan yang
-valid. Server menyimpan pesan dan mengembalikan HTTP `201` beserta toast sukses.
+![Konfirmasi hapus proyek](./public/images/lat-7-delete-confirm.png)
 
-![Respons sukses HTTP 201](./public/images/lat-6-post-201.png)
+### Hasil Penghapusan
 
-### Ringkasan Hasil
+![Notifikasi proyek berhasil dihapus](./public/images/lat-7-delete-success.png)
 
-| Skenario | Status HTTP | Hasil |
-|---|---:|---|
-| Data proyek sedang dimuat | `-` | Skeleton tampil |
-| Formulir kosong atau tidak valid | `422` | Error inline tampil |
-| Pesan valid berhasil disimpan | `201` | Toast sukses tampil |
+### Tampilan Mobile
+
+![Dashboard Admin mobile](./public/images/lat-7-mobile-dashboard.png)
 
 ## Koleksi Postman
 
-Collection Latihan 5a dan 5b digunakan sebagai referensi pengujian endpoint
-yang diintegrasikan pada Latihan 6:
-
-- [Lat-5a Portfolio API](./Lat-5a_Portfolio_API.postman_collection.json)
-- [Lat-5b Portfolio API](./Lat-5b_Portfolio_API.postman_collection.json)
+Import [Lat-7_AdminCRUD.postman_collection.json](./Lat-7_AdminCRUD.postman_collection.json).
+Set variabel `baseUrl` ke `http://127.0.0.1:8000`, jalankan Login Admin,
+kemudian salin nilai token dari respons ke variabel `token`.
 
 ## Menjalankan Aplikasi
-
-Pastikan PHP, Composer, Node.js, npm, dan MySQL tersedia. Jalankan:
 
 ```sh
 composer install
@@ -125,14 +105,12 @@ npm run build
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`.
-
-Gunakan `php artisan migrate:fresh --seed` hanya pada database latihan yang
-dapat dikosongkan karena perintah tersebut menghapus seluruh tabel.
+Buka `http://127.0.0.1:8000/admin/login`.
 
 ## Pengujian
 
 ```sh
 php artisan test --compact
 npm run build
+php artisan route:list --path=api
 ```
