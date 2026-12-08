@@ -106,6 +106,16 @@ Koleksi Postman Latihan 5b tersedia di
 
 ### Latihan 6 - Integrasi Fetch API
 
+Reading as: portfolio personal untuk mahasiswa dan rekruter, dengan visual
+bahasa web teknis yang bersih. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
+
+Alasan keputusan utama:
+
+- Warna biru dipilih sebagai satu aksen untuk menandai aksi dan tautan, karena hierarki ini memerlukan satu titik fokus yang konsisten.
+- Grid proyek dipilih karena data proyek memang berupa kumpulan item yang setara, sehingga mudah dipindai.
+- Skeleton dan spinner dipakai karena memberi konteks proses tanpa menggeser tata letak.
+- Pencarian dipasang dengan debounce 400 milidetik agar tidak memicu pencarian pada setiap ketukan.
+
 Halaman utama memuat profil, keahlian, proyek, pengalaman, dan sertifikat
 secara dinamis dari endpoint `GET /api/portfolio/*`. JavaScript menampilkan
 skeleton saat memuat data, empty state saat data tidak tersedia, dan pesan
