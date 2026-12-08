@@ -15,7 +15,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"admin@demo.com\",\n  \"password\": \"password123\"\n}",
+          "raw": "{\n  \"email\": \"muhammad.tarikat@gmail.com\",\n  \"password\": \"123456\"\n}",
           "options": {"raw": {"language": "json"}}
         },
         "url": "{{baseUrl}}/api/login"

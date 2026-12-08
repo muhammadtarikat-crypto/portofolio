@@ -15,13 +15,13 @@ class AdminLatihan7Test extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Administrator Portofolio',
-            'email' => 'admin@demo.com',
-            'password' => 'password123',
+            'email' => 'muhammad.tarikat@gmail.com',
+            'password' => '123456',
         ]);
 
         $response = $this->postJson('/api/login', [
-            'email' => 'admin@demo.com',
-            'password' => 'password123',
+            'email' => 'muhammad.tarikat@gmail.com',
+            'password' => '123456',
         ]);
 
         $response->assertOk()
@@ -38,7 +38,7 @@ class AdminLatihan7Test extends TestCase
     public function test_invalid_admin_credentials_return_401(): void
     {
         $this->postJson('/api/login', [
-            'email' => 'admin@demo.com',
+            'email' => 'muhammad.tarikat@gmail.com',
             'password' => 'password-salah',
         ])->assertUnauthorized()
             ->assertJsonPath('status', 'error');
@@ -119,13 +119,13 @@ class AdminLatihan7Test extends TestCase
     public function test_logout_revokes_the_current_token(): void
     {
         User::factory()->create([
-            'email' => 'admin@demo.com',
-            'password' => 'password123',
+            'email' => 'muhammad.tarikat@gmail.com',
+            'password' => '123456',
         ]);
 
         $login = $this->postJson('/api/login', [
-            'email' => 'admin@demo.com',
-            'password' => 'password123',
+            'email' => 'muhammad.tarikat@gmail.com',
+            'password' => '123456',
         ]);
         $login->assertOk();
         $token = $login->json('data.token');

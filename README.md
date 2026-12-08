@@ -17,8 +17,8 @@ Laravel Sanctum, Bearer token, dan operasi CRUD proyek serta keahlian.
 | Data | Nilai |
 |---|---|
 | URL Login | `http://127.0.0.1:8000/admin/login` |
-| Email | `admin@demo.com` |
-| Kata Sandi | `password123` |
+| Email | `muhammad.tarikat@gmail.com` |
+| Kata Sandi | `123456` |
 
 ## Fitur Implementasi
 
