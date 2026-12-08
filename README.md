@@ -1,8 +1,20 @@
-# Portofolio — Latihan 3, 4a, 4b, dan 5a
+# Portofolio Web Muhammad Tarikat
 
-Portofolio responsif Muhammad Tarikat menggunakan Laravel, MySQL, dan REST API.
-Branch `main` menggabungkan hasil latihan; README tiap branch latihan tetap
-berisi dokumentasi khusus untuk latihan tersebut.
+Portofolio responsif Muhammad Tarikat menggunakan Laravel, MySQL, Tailwind CSS,
+dan REST API. Repository memisahkan hasil setiap latihan dalam branch khusus
+agar pekerjaan dapat ditinjau dan dinilai satu per satu.
+
+## Daftar Branch Latihan
+
+| Latihan | Branch |
+|---|---|
+| Latihan 2, Tailwind CSS | [Lat2_Tailwind](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat2_Tailwind) |
+| Latihan 3, Landing Page | [Lat-3_LandingPage](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-3_LandingPage) |
+| Latihan 4a, Setup Laravel | [Lat-4a_SetupLaravel](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-4a_SetupLaravel) |
+| Latihan 4b, Database dan Model | [Lat-4b_DatabaseModel](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-4b_DatabaseModel) |
+| Latihan 5a, REST API GET | [Lat-5a_RESTful_API_GET](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5a_RestAPI_GET) |
+| Latihan 5b, REST API POST | [Lat-5b_RestAPI_POST](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5b_RestAPI_POST) |
+| Latihan 6, Integrasi Fetch API | [Lat-6_FetchIntegrasi](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-6_FetchIntegrasi) |
 
 ## Identitas Mahasiswa
 
@@ -134,6 +146,8 @@ dari profil GitHub yang terhubung.
 ![Validasi form HTTP 422](./public/images/lat-6-post-422.png)
 
 ![Respons sukses HTTP 201](./public/images/lat-6-post-201.png)
+
+![Tampilan mobile Latihan 6](./public/images/lat-6-mobile-form.png)
 
 Koleksi Postman untuk skenario GET dan POST tersedia di
 [Lat-5a_Portfolio_API.postman_collection.json](./Lat-5a_Portfolio_API.postman_collection.json)
