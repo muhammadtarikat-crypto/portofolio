@@ -104,6 +104,32 @@ php artisan test --filter=ContactControllerTest --compact
 Koleksi Postman Latihan 5b tersedia di
 [Lat-5b_Portfolio_API.postman_collection.json](./Lat-5b_Portfolio_API.postman_collection.json).
 
+### Latihan 6 - Integrasi Fetch API
+
+Halaman utama memuat profil, keahlian, proyek, pengalaman, dan sertifikat
+secara dinamis dari endpoint `GET /api/portfolio/*`. JavaScript menampilkan
+skeleton saat memuat data, empty state saat data tidak tersedia, dan pesan
+galat saat API tidak dapat diakses.
+
+Formulir kontak mengirim data ke `POST /api/portfolio/messages` tanpa memuat
+ulang halaman. Validasi 422 ditampilkan tepat di bawah setiap field, tombol
+menunjukkan spinner saat request berjalan, dan respons berhasil ditampilkan
+sebagai toast. Pencarian proyek menggunakan debounce 400 milidetik.
+
+Widget GitHub mengambil avatar, jumlah repositori publik, dan jumlah pengikut
+dari profil GitHub yang terhubung.
+
+![Skeleton loading proyek](./public/images/lat-6-loading-skeleton.png)
+
+![Validasi form HTTP 422](./public/images/lat-6-post-422.png)
+
+![Respons sukses HTTP 201](./public/images/lat-6-post-201.png)
+
+Koleksi Postman untuk skenario GET dan POST tersedia di
+[Lat-5a_Portfolio_API.postman_collection.json](./Lat-5a_Portfolio_API.postman_collection.json)
+dan
+[Lat-5b_Portfolio_API.postman_collection.json](./Lat-5b_Portfolio_API.postman_collection.json).
+
 ## Menjalankan Aplikasi
 
 Kebutuhan: PHP 8.3+, Composer, Node.js/npm, dan MySQL. Atur kredensial database
@@ -142,3 +168,4 @@ Dokumentasi khusus tiap latihan:
 - [Latihan 4b](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-4b_DatabaseModel)
 - [Latihan 5a](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5a_RestAPI_GET)
 - [Latihan 5b](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5b_RestAPI_POST)
+- [Latihan 6](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-6_FetchIntegrasi)

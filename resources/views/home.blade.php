@@ -17,7 +17,7 @@
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors">
 
 @php
-  $navs = ['Home' => '#home', 'About' => '#about', 'Skills' => '#skills', 'Projects' => '#projects', 'Experience' => '#experience', 'Certificates' => '#certificates', 'Contact' => '#contact'];
+  $navs = ['Home' => '#home', 'About' => '#about', 'Skills' => '#skills-container', 'Projects' => '#projects', 'Experience' => '#experience', 'Certificates' => '#certificates', 'Contact' => '#contact'];
   $input = 'w-full rounded-lg border border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-slate-900 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-cyan-400';
   $link = 'hover:text-blue-600 dark:hover:text-cyan-400';
 @endphp
@@ -73,6 +73,7 @@
           <a data-social="instagram" href="#" aria-label="Instagram" class="social-link {{ $link }}"><i class="fa-brands fa-instagram"></i></a>
           <a data-social="email" href="#" aria-label="Email" class="social-link {{ $link }}"><i class="fa-solid fa-envelope"></i></a>
         </div>
+        <div id="github-stats-container" class="mt-5 flex justify-center md:justify-start" aria-live="polite"></div>
       </div>
       <div class="order-1 md:order-2 profile-visual mx-auto">
         <div class="profile-frame">
@@ -99,7 +100,7 @@
         </p>
       </div>
       <div class="skills-heading"><h3 class="text-xl font-bold">Peralatan yang saya gunakan</h3><span>Keahlian</span></div>
-      <div id="skills" class="grid md:grid-cols-3 gap-5"></div>
+      <div id="skills-container" class="grid md:grid-cols-3 gap-5" aria-live="polite"></div>
     </div>
   </section>
 
@@ -110,8 +111,12 @@
         <div><p class="section-kicker">KARYA TERPILIH</p><h2 class="section-title">Proyek <span>pilihan.</span></h2></div>
         <p class="text-slate-600 dark:text-slate-400 max-w-md leading-7">Eksplorasi ide dan karya digital yang saya bangun dengan rasa ingin tahu dan perhatian pada detail.</p>
       </div>
-      <div id="filters" class="flex flex-wrap gap-2 mb-8 text-sm font-semibold"></div>
-      <div id="projectGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div id="filters" class="flex flex-wrap gap-2 text-sm font-semibold" aria-label="Filter kategori proyek"></div>
+        <label for="search-project" class="sr-only">Cari proyek</label>
+        <input id="search-project" type="search" placeholder="Cari nama proyek atau teknologi..." class="{{ $input }} sm:w-72" autocomplete="off">
+      </div>
+      <div id="projects-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></div>
     </div>
   </section>
 
@@ -127,7 +132,7 @@
   <section id="certificates" class="content-section py-20 md:py-24">
     <div class="max-w-6xl mx-auto px-5">
       <div class="section-heading mb-10"><p class="section-kicker">PENCAPAIAN</p><h2 class="section-title">Sertifikat &amp; <span>penghargaan.</span></h2></div>
-      <div id="certGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="certificates-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-live="polite"></div>
     </div>
   </section>
 
@@ -140,20 +145,35 @@
         <p class="text-slate-600 dark:text-slate-400 mt-5 leading-7">Punya proyek, kolaborasi, atau sekadar ingin menyapa? Saya senang mendengar kabar dari Anda.</p>
         <a data-social="email" href="#" class="contact-email inline-flex items-center gap-3 mt-7 font-semibold text-blue-700 dark:text-cyan-300"><i class="fa-regular fa-envelope"></i><span>Kirim email kepada saya</span><i class="fa-solid fa-arrow-right text-xs"></i></a>
       </div>
-      <form id="contactForm" novalidate class="contact-form space-y-4">
-        @foreach ([['name', 'Nama Lengkap', 'text', true], ['email', 'Alamat Email', 'email', true], ['subject', 'Subjek', 'text', false], ['message', 'Isi Pesan', 'textarea', true]] as [$id, $label, $type, $required])
-          <div>
-            <label for="{{ $id }}" class="block text-sm font-semibold mb-1">{{ $label }}</label>
-            @if ($type === 'textarea')
-              <textarea id="{{ $id }}" name="{{ $id }}" rows="5" class="{{ $input }}" @if ($required) required @endif></textarea>
-            @else
-              <input id="{{ $id }}" name="{{ $id }}" type="{{ $type }}" class="{{ $input }}" @if ($required) required @endif>
-            @endif
-            <p class="err text-sm text-red-500 mt-1"></p>
-          </div>
-        @endforeach
-        <button type="submit" class="button-primary w-full py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:scale-95 disabled:opacity-60 transition"><span>Kirim Pesan</span> <i class="fa-solid fa-arrow-right ml-2"></i></button>
-        <p id="formStatus" class="text-center font-semibold" role="status"></p>
+      <div id="toast-notification" class="hidden mb-4" role="status" aria-live="polite"></div>
+      <form id="contact-form" novalidate class="contact-form space-y-4">
+        <div>
+          <label for="nama_pengirim" class="block text-sm font-semibold mb-1">Nama Lengkap *</label>
+          <input id="nama_pengirim" name="nama_pengirim" type="text" class="{{ $input }}" required>
+          <p id="error-nama_pengirim" class="text-sm text-red-600 dark:text-red-400 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="email_pengirim" class="block text-sm font-semibold mb-1">Alamat Email *</label>
+          <input id="email_pengirim" name="email_pengirim" type="email" class="{{ $input }}" required>
+          <p id="error-email_pengirim" class="text-sm text-red-600 dark:text-red-400 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="subjek" class="block text-sm font-semibold mb-1">Subjek</label>
+          <input id="subjek" name="subjek" type="text" class="{{ $input }}">
+          <p id="error-subjek" class="text-sm text-red-600 dark:text-red-400 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="isi_pesan" class="block text-sm font-semibold mb-1">Isi Pesan *</label>
+          <textarea id="isi_pesan" name="isi_pesan" rows="5" class="{{ $input }}" required></textarea>
+          <p id="error-isi_pesan" class="text-sm text-red-600 dark:text-red-400 mt-1 hidden"></p>
+        </div>
+        <button id="btn-submit-message" type="submit" class="button-primary w-full py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 active:scale-95 disabled:opacity-60 transition">
+          <span id="btn-text">Kirim Pesan Sekarang</span>
+          <svg id="btn-spinner" class="hidden inline-block ml-2 h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+        </button>
       </form>
     </div>
   </section>
