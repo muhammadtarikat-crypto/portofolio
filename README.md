@@ -1,20 +1,7 @@
-# Portofolio Web Muhammad Tarikat
+# Latihan 6 - Integrasi Fetch API
 
-Portofolio responsif Muhammad Tarikat menggunakan Laravel, MySQL, Tailwind CSS,
-dan REST API. Repository memisahkan hasil setiap latihan dalam branch khusus
-agar pekerjaan dapat ditinjau dan dinilai satu per satu.
-
-## Daftar Branch Latihan
-
-| Latihan | Branch |
-|---|---|
-| Latihan 2, Tailwind CSS | [Lat2_Tailwind](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat2_Tailwind) |
-| Latihan 3, Landing Page | [Lat-3_LandingPage](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-3_LandingPage) |
-| Latihan 4a, Setup Laravel | [Lat-4a_SetupLaravel](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-4a_SetupLaravel) |
-| Latihan 4b, Database dan Model | [Lat-4b_DatabaseModel](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-4b_DatabaseModel) |
-| Latihan 5a, REST API GET | [Lat-5a_RESTful_API_GET](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5a_RestAPI_GET) |
-| Latihan 5b, REST API POST | [Lat-5b_RestAPI_POST](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5b_RestAPI_POST) |
-| Latihan 6, Integrasi Fetch API | [Lat-6_FetchIntegrasi](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-6_FetchIntegrasi) |
+Implementasi integrasi frontend dan backend pada portofolio Muhammad Tarikat
+menggunakan Vanilla JavaScript Fetch API, Laravel REST API, dan Tailwind CSS.
 
 ## Identitas Mahasiswa
 
@@ -23,173 +10,114 @@ agar pekerjaan dapat ditinjau dan dinilai satu per satu.
 | Nama | Muhammad Tarikat |
 | NPM | 24312205 |
 | Kelas | IF 24 Cx |
+| Branch | `Lat-6_FetchIntegrasi` |
 
-## Hasil Latihan
+## Tujuan Latihan
 
-### Latihan 3 — Landing Page
+Latihan ini menghubungkan halaman portfolio dengan data backend melalui:
 
-Landing page portofolio responsif dengan bagian profil, skills, proyek,
-pengalaman, sertifikat, kontak, dan pilihan tema.
+- Request asynchronous menggunakan `fetch()`.
+- Rendering dinamis untuk profil, keahlian, proyek, pengalaman, dan sertifikat.
+- Loading skeleton saat data sedang dimuat.
+- Empty state dan error state saat data tidak tersedia atau API gagal.
+- Debounced live search pada daftar proyek.
+- Pengiriman form kontak melalui `POST /api/portfolio/messages`.
+- Penanganan validasi `422`, sukses `201`, dan rate limiting `429`.
+- Spinner dan toast sebagai feedback pengguna.
+- Widget statistik profil GitHub.
 
-![Tampilan desktop Latihan 3](./public/images/lat-3-desktop.jpg)
+## Endpoint yang Digunakan
 
-![Tampilan mobile Latihan 3](./public/images/lat-3-mobile.jpg)
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/portfolio/profile` | Data profil |
+| GET | `/api/portfolio/skills` | Daftar keahlian |
+| GET | `/api/portfolio/projects` | Daftar proyek |
+| GET | `/api/portfolio/experiences` | Pendidikan dan pengalaman |
+| GET | `/api/portfolio/certificates` | Sertifikat |
+| POST | `/api/portfolio/messages` | Kirim pesan kontak |
 
-### Latihan 4a — Setup Laravel
+## Implementasi Utama
 
-Halaman `/welcome` menampilkan identitas mahasiswa, versi Laravel, nama
-database, dan status koneksi. Bukti setup:
+Frontend utama berada pada:
 
-![Bukti setup Latihan 4a](./public/images/lat-4a-setup.jpg)
+- [resources/views/home.blade.php](./resources/views/home.blade.php)
+- [resources/js/app.js](./resources/js/app.js)
+- [resources/css/app.css](./resources/css/app.css)
 
-### Latihan 4b — Database dan Model
+JavaScript memuat data saat halaman selesai dibuka, menampilkan skeleton
+sebelum respons diterima, menyaring proyek setelah pengguna berhenti mengetik
+selama 400 milidetik, dan mengirim form kontak tanpa reload halaman.
 
-Database menggunakan tabel profil, skills, projects, pengalaman, sertifikat,
-serta tabel pivot `project_skill` dan tabel `messages`. Relasi Project–Skill
-adalah many-to-many; `ProjectSkillSeeder` mengisi relasi tanpa membuat ulang
-data proyek.
+## Formulir Kontak
 
-![Hasil query relasi project dan skills](./public/images/lat-4b-database-relations.png)
-
-![Struktur tabel messages](./public/images/lat-4b-messages-table.png)
-
-Screenshot `messages` yang tersedia hanya memperlihatkan sebagian kolom.
-Verifikasi Tinker dapat dijalankan dengan:
-
-```sh
-php artisan tinker --execute 'dump(App\Models\Project::find(1)->skills->first()->name);'
-```
-
-### Latihan 5a — REST API GET
-
-Endpoint GET tersedia untuk profil, skills, projects, detail project
-berdasarkan slug, experiences, dan certificates:
-
-| Endpoint | Kegunaan |
-|---|---|
-| `/api/portfolio/profile` | Profil |
-| `/api/portfolio/skills` | Daftar skills |
-| `/api/portfolio/projects` | Daftar projects |
-| `/api/portfolio/projects/{slug}` | Detail project |
-| `/api/portfolio/experiences` | Pengalaman dan pendidikan |
-| `/api/portfolio/certificates` | Sertifikat |
-
-Koleksi Postman tersedia di
-[Lat-5a_Portfolio_API.postman_collection.json](./Lat-5a_Portfolio_API.postman_collection.json).
-
-![Bukti status API Latihan 5a](./public/images/lat-5a-api-status.jpg)
-
-### Latihan 5b — REST API POST dan Validasi
-
-Endpoint kontak menerima JSON melalui `POST /api/portfolio/messages`. Form
-request memvalidasi nama (3–100 karakter), email, subjek (3–150 karakter), dan
-isi pesan (10–2000 karakter). Email diperiksa formatnya (`email:rfc`), tanpa
-permintaan DNS eksternal agar pengujian lokal tidak bergantung pada koneksi
-internet.
+Payload yang dikirim ke API menggunakan format berikut:
 
 ```json
 {
   "sender_name": "Budi Santoso",
   "sender_email": "budi@example.com",
-  "subject": "Tawaran kerja",
-  "body": "Halo, saya ingin berdiskusi tentang portofolio Anda."
+  "subject": "Tawaran Wawancara Kerja",
+  "body": "Saya ingin berdiskusi mengenai proyek dan peluang kolaborasi."
 }
 ```
 
-Request valid disimpan dengan HTTP `201 Created`; input yang tidak valid
-menghasilkan JSON HTTP `422 Unprocessable Entity` dengan pesan validasi bahasa
-Indonesia. Endpoint dibatasi `5` request per menit per IP (`429` jika
-terlampaui), dan teks dibersihkan sebelum disimpan.
+Form menampilkan:
 
-Nama field API mengikuti panduan latihan. Agar kompatibel dengan skema
-Latihan 4b, `sender_name`, `sender_email`, dan `body` dipetakan ke kolom database
-`name`, `email`, dan `message`. Migration Latihan 5b menambahkan `is_read`
-dengan nilai awal `false`; atribut ini tidak dapat diisi dari request.
+- Pesan error tepat di bawah field saat menerima HTTP `422`.
+- Spinner pada tombol saat request sedang diproses.
+- Toast sukses setelah HTTP `201`.
+- Pesan khusus saat server mengembalikan HTTP `429`.
 
-Tes fitur untuk respons `201`, validasi `422`, sanitasi, proteksi `is_read`, dan
-rate limiting:
+## Bukti Pengujian
 
-```sh
-php artisan test --filter=ContactControllerTest --compact
-```
+### Loading Skeleton
 
-Koleksi Postman Latihan 5b tersedia di
-[Lat-5b_Portfolio_API.postman_collection.json](./Lat-5b_Portfolio_API.postman_collection.json).
+![Loading skeleton proyek](./public/images/lat-6-loading-skeleton.png)
 
-### Latihan 6 - Integrasi Fetch API
-
-Reading as: portfolio personal untuk mahasiswa dan rekruter, dengan visual
-bahasa web teknis yang bersih. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
-
-Alasan keputusan utama:
-
-- Warna biru dipilih sebagai satu aksen untuk menandai aksi dan tautan, karena hierarki ini memerlukan satu titik fokus yang konsisten.
-- Grid proyek dipilih karena data proyek memang berupa kumpulan item yang setara, sehingga mudah dipindai.
-- Skeleton dan spinner dipakai karena memberi konteks proses tanpa menggeser tata letak.
-- Pencarian dipasang dengan debounce 400 milidetik agar tidak memicu pencarian pada setiap ketukan.
-
-Halaman utama memuat profil, keahlian, proyek, pengalaman, dan sertifikat
-secara dinamis dari endpoint `GET /api/portfolio/*`. JavaScript menampilkan
-skeleton saat memuat data, empty state saat data tidak tersedia, dan pesan
-galat saat API tidak dapat diakses.
-
-Formulir kontak mengirim data ke `POST /api/portfolio/messages` tanpa memuat
-ulang halaman. Validasi 422 ditampilkan tepat di bawah setiap field, tombol
-menunjukkan spinner saat request berjalan, dan respons berhasil ditampilkan
-sebagai toast. Pencarian proyek menggunakan debounce 400 milidetik.
-
-Widget GitHub mengambil avatar, jumlah repositori publik, dan jumlah pengikut
-dari profil GitHub yang terhubung.
-
-![Skeleton loading proyek](./public/images/lat-6-loading-skeleton.png)
+### Validasi HTTP 422
 
 ![Validasi form HTTP 422](./public/images/lat-6-post-422.png)
 
+### Respons HTTP 201
+
 ![Respons sukses HTTP 201](./public/images/lat-6-post-201.png)
+
+### Tampilan Mobile
 
 ![Tampilan mobile Latihan 6](./public/images/lat-6-mobile-form.png)
 
-Koleksi Postman untuk skenario GET dan POST tersedia di
-[Lat-5a_Portfolio_API.postman_collection.json](./Lat-5a_Portfolio_API.postman_collection.json)
-dan
-[Lat-5b_Portfolio_API.postman_collection.json](./Lat-5b_Portfolio_API.postman_collection.json).
+## Koleksi Postman
+
+Collection Latihan 5a dan 5b digunakan sebagai referensi pengujian endpoint
+yang diintegrasikan pada Latihan 6:
+
+- [Lat-5a Portfolio API](./Lat-5a_Portfolio_API.postman_collection.json)
+- [Lat-5b Portfolio API](./Lat-5b_Portfolio_API.postman_collection.json)
 
 ## Menjalankan Aplikasi
 
-Kebutuhan: PHP 8.3+, Composer, Node.js/npm, dan MySQL. Atur kredensial database
-lokal pada `.env`, lalu jalankan:
+Pastikan PHP, Composer, Node.js, npm, dan MySQL tersedia. Jalankan:
 
 ```sh
 composer install
-npm install
+cp .env.example .env
+php artisan key:generate
 php artisan migrate
 php artisan db:seed
+npm install
 npm run build
 php artisan serve
 ```
 
-Untuk database yang sudah berisi data, jalankan `php artisan migrate` agar
-kolom `is_read` ditambahkan. Uji endpoint di
-`http://127.0.0.1:8000/api/portfolio/messages` dengan Postman menggunakan
-`Content-Type: application/json` dan `Accept: application/json`.
+Buka `http://127.0.0.1:8000`.
 
-Seeder memasukkan data contoh portofolio. Jalankan pada database latihan yang
-sesuai; jangan jalankan `php artisan migrate:fresh --seed` pada database yang
-menyimpan data penting karena perintah itu menghapus seluruh tabel.
+Gunakan `php artisan migrate:fresh --seed` hanya pada database latihan yang
+dapat dikosongkan karena perintah tersebut menghapus seluruh tabel.
 
 ## Pengujian
 
-Jalankan semua tes:
-
 ```sh
 php artisan test --compact
+npm run build
 ```
-
-Dokumentasi khusus tiap latihan:
-
-- [Latihan 3](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-3_LandingPage)
-- [Latihan 4a](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-4a_SetupLaravel)
-- [Latihan 4b](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-4b_DatabaseModel)
-- [Latihan 5a](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5a_RestAPI_GET)
-- [Latihan 5b](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-5b_RestAPI_POST)
-- [Latihan 6](https://github.com/muhammadtarikat-crypto/portofolio/tree/Lat-6_FetchIntegrasi)
