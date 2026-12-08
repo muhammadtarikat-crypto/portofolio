@@ -71,21 +71,36 @@ Form menampilkan:
 
 ## Bukti Pengujian
 
-### Loading Skeleton
+### 1. Loading Skeleton
 
 ![Loading skeleton proyek](./public/images/lat-6-loading-skeleton.png)
 
-### Validasi HTTP 422
+Saat request proyek sedang diproses, area kontainer menampilkan blok
+abu-abu berkedip menggunakan `animate-pulse`. Hasil ini membuktikan loading
+state tampil sebelum data proyek diterima dari API.
+
+### 2. Validasi HTTP 422
+
+Pengujian dilakukan dengan mengosongkan seluruh field pada formulir kontak.
+Server mengembalikan HTTP `422`, lalu JavaScript menampilkan pesan validasi
+tepat di bawah setiap field.
 
 ![Validasi form HTTP 422](./public/images/lat-6-post-422.png)
 
-### Respons HTTP 201
+### 3. Respons HTTP 201
+
+Pengujian dilakukan dengan mengisi nama, email, subjek, dan isi pesan yang
+valid. Server menyimpan pesan dan mengembalikan HTTP `201` beserta toast sukses.
 
 ![Respons sukses HTTP 201](./public/images/lat-6-post-201.png)
 
-### Tampilan Mobile
+### Ringkasan Hasil
 
-![Tampilan mobile Latihan 6](./public/images/lat-6-mobile-form.png)
+| Skenario | Status HTTP | Hasil |
+|---|---:|---|
+| Data proyek sedang dimuat | `-` | Skeleton tampil |
+| Formulir kosong atau tidak valid | `422` | Error inline tampil |
+| Pesan valid berhasil disimpan | `201` | Toast sukses tampil |
 
 ## Koleksi Postman
 
