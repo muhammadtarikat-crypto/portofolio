@@ -101,6 +101,9 @@ rate limiting:
 php artisan test --filter=ContactControllerTest --compact
 ```
 
+Koleksi Postman Latihan 5b tersedia di
+[Lat-5b_Portfolio_API.postman_collection.json](./Lat-5b_Portfolio_API.postman_collection.json).
+
 ## Menjalankan Aplikasi
 
 Kebutuhan: PHP 8.3+, Composer, Node.js/npm, dan MySQL. Atur kredensial database

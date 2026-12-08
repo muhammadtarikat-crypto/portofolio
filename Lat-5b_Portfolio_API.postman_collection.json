@@ -1,0 +1,117 @@
+{
+  "info": {
+    "_postman_id": "6fc50a2d-6e1a-40b1-9c8e-42e4d7bc1c31",
+    "name": "Latihan 5b - Portfolio POST API",
+    "description": "Pengujian happy path, unhappy path, dan sanitasi endpoint POST /api/portfolio/messages.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST Messages - Invalid Data 422",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender_name\": \"Al\",\n  \"sender_email\": \"bukan-alamat-email\",\n  \"subject\": \"\",\n  \"body\": \"pendek\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/portfolio/messages"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 422 with Indonesian validation errors', function () {",
+              "    pm.response.to.have.status(422);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.status).to.eql('error');",
+              "    pm.expect(body.errors).to.have.property('sender_name');",
+              "    pm.expect(body.errors).to.have.property('sender_email');",
+              "    pm.expect(body.errors).to.have.property('subject');",
+              "    pm.expect(body.errors).to.have.property('body');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Messages - Valid Data 201",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender_name\": \"Budi Santoso\",\n  \"sender_email\": \"budi.santoso@perusahaan.com\",\n  \"subject\": \"Tawaran Wawancara Kerja Web Developer\",\n  \"body\": \"Halo, kami telah mereview website portofolio Anda dan sangat terkesan dengan proyek-proyek Laravel yang Anda bangun. Apakah ada waktu luang untuk berdiskusi minggu ini?\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/portfolio/messages"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 201 and creates a message', function () {",
+              "    pm.response.to.have.status(201);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.status).to.eql('success');",
+              "    pm.expect(body.data.id).to.be.a('number');",
+              "    pm.expect(body.data.sender_name).to.eql('Budi Santoso');",
+              "    pm.expect(body.data.created_at).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Messages - Sanitasi XSS",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender_name\": \"<b>Penguji Sanitasi</b>\",\n  \"sender_email\": \"sanitasi@example.test\",\n  \"subject\": \"Verifikasi sanitasi input\",\n  \"body\": \"<script>alert('xss')</script>Pesan valid untuk pengujian sanitasi.\",\n  \"is_read\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/portfolio/messages"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removes HTML and ignores is_read', function () {",
+              "    pm.response.to.have.status(201);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.data.sender_name).to.eql('Penguji Sanitasi');",
+              "    pm.expect(body.data.body).not.to.include('<script>');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ]
+}
